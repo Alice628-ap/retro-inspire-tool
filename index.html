@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retrospective Inspire Tool</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-light: #eef2ff;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --input-bg: #f1f5f9;
+            --success-color: #10b981;
+            --success-hover: #059669;
+            --people-color: #ec4899;
+            --process-color: #8b5cf6;
+            --project-color: #f59e0b;
+            --tools-color: #06b6d4;
+            --product-color: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        header {
+            text-align: center;
+        }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .header-row h1 {
+            flex: 1;
+            text-align: left;
+            margin: 0;
+        }
+
+        .lang-toggle {
+            display: flex;
+            gap: 4px;
+            background-color: var(--input-bg);
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .lang-btn {
+            background: none;
+            color: var(--text-secondary);
+            border: none;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 6px;
+            min-width: auto;
+        }
+
+        .lang-btn:hover:not(:disabled) {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+        }
+
+        .lang-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .lang-btn.active:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+            color: white;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0 0 8px;
+            color: var(--primary-color);
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0 0 12px;
+            line-height: 1.4;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .progress-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .progress-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: var(--input-bg);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            padding: 14px 16px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: border-color 0.2s, background-color 0.2s, transform 0.1s;
+            line-height: 1.5;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background-color: var(--primary-light);
+        }
+
+        .option-btn:active {
+            transform: scale(0.99);
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary-color);
+            background-color: var(--primary-light);
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            background-color: var(--card-bg);
+            resize: vertical;
+            min-height: 120px;
+            line-height: 1.5;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .hint {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin: -8px 0 0;
+        }
+
+        .round2-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .round2-item {
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .round2-item h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .rating-block {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rating-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .rating-prompt {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .rating-value {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .star-rating {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .star-btn {
+            background: none;
+            border: 2px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 8px 10px;
+            font-size: 1.25rem;
+            line-height: 1;
+            border-radius: 8px;
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        .star-btn:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .star-btn.active {
+            border-color: var(--primary-color);
+            background-color: var(--primary-light);
+            color: #f59e0b;
+        }
+
+        .note-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            background-color: var(--card-bg);
+            transition: border-color 0.2s;
+        }
+
+        .note-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .validation-hint {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .priority-list {
+            margin-top: 8px;
+        }
+
+        .priority-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .priority-item:last-child {
+            border-bottom: none;
+        }
+
+        .nav-row {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            font-family: inherit;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        button.secondary:hover:not(:disabled) {
+            background-color: var(--input-bg);
+        }
+
+        button.success {
+            background-color: var(--success-color);
+        }
+
+        button.success:hover:not(:disabled) {
+            background-color: var(--success-hover);
+        }
+
+        .result-card {
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid var(--border-color);
+            background-color: var(--bg-color);
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: white;
+            margin-bottom: 12px;
+        }
+
+        .category-badge.people { background-color: var(--people-color); }
+        .category-badge.process { background-color: var(--process-color); }
+        .category-badge.project { background-color: var(--project-color); }
+        .category-badge.tools { background-color: var(--tools-color); }
+        .category-badge.product { background-color: var(--product-color); }
+
+        .secondary-note {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        .summary-box {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            white-space: pre-wrap;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .copy-feedback {
+            font-size: 0.875rem;
+            color: var(--success-color);
+            font-weight: 500;
+            min-height: 1.25rem;
+        }
+
+        .welcome-list {
+            margin: 16px 0 0;
+            padding-left: 20px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .center-actions {
+            display: flex;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .header-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .header-row h1 {
+                text-align: center;
+            }
+
+            .lang-toggle {
+                align-self: center;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .nav-row {
+                flex-direction: column;
+            }
+
+            .nav-row button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-row">
+                <h1 id="page-title">Retrospective Inspire Tool</h1>
+                <div class="lang-toggle" id="lang-toggle">
+                    <button type="button" class="lang-btn active" data-lang="en">EN</button>
+                    <button type="button" class="lang-btn" data-lang="ja">JA</button>
+                </div>
+            </div>
+            <p class="subtitle" id="page-subtitle">Organize your thoughts for the next agile retrospective</p>
+        </header>
+        <div id="app"></div>
+    </div>
+    <script src="questions.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
